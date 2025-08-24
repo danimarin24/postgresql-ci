@@ -16,7 +16,7 @@ YELLOW := \033[33m
 RED := \033[31m
 NC := \033[0m
 
-.PHONY: help build up down clean test logs connect
+.PHONY: help build up down clean test logs connect dev shell check ci-test
 .DEFAULT_GOAL := help
 
 ## Core commands
@@ -34,7 +34,7 @@ build: ## Build containers
 	@echo "$(BLUE)🔨 Building PostgreSQL $(PG_VERSION) container...$(NC)"
 	@cd $(DOCKER_DIR) && \
 	PG_VERSION=$(PG_VERSION) \
-	docker-compose build
+	docker compose build
 
 up: build ## Start database
 	@echo "$(BLUE)🚀 Starting PostgreSQL $(PG_VERSION) container...$(NC)"
@@ -44,13 +44,13 @@ up: build ## Start database
 	POSTGRES_DB=$(POSTGRES_DB) \
 	POSTGRES_USER=$(POSTGRES_USER) \
 	POSTGRES_PASSWORD=$(POSTGRES_PASSWORD) \
-	docker-compose up -d postgres
+	docker compose up -d postgres
 	@$(MAKE) wait-ready
 
 wait-ready: ## Wait for PostgreSQL to be ready
 	@echo "$(YELLOW)⏳ Waiting for PostgreSQL to be ready...$(NC)"
 	@for i in $$(seq 1 30); do \
-		if (cd $(DOCKER_DIR) && docker-compose exec -T postgres pg_isready -U $(POSTGRES_USER) -d $(POSTGRES_DB)) >/dev/null 2>&1; then \
+		if (cd $(DOCKER_DIR) && docker compose exec -T postgres pg_isready -U $(POSTGRES_USER) -d $(POSTGRES_DB)) >/dev/null 2>&1; then \
 			echo "$(GREEN)✅ PostgreSQL is ready!$(NC)"; \
 			break; \
 		fi; \
@@ -65,11 +65,11 @@ wait-ready: ## Wait for PostgreSQL to be ready
 
 down: ## Stop containers
 	@echo "$(YELLOW)⏹️ Stopping containers...$(NC)"
-	@cd $(DOCKER_DIR) && docker-compose down
+	@cd $(DOCKER_DIR) && docker compose down
 
 clean: ## Clean up everything
 	@echo "$(YELLOW)🧹 Cleaning up containers and volumes...$(NC)"
-	@cd $(DOCKER_DIR) && docker-compose down -v
+	@cd $(DOCKER_DIR) && docker compose down -v
 	@docker system prune -f >/dev/null 2>&1 || true
 
 test: up ## Run full test suite
@@ -79,7 +79,7 @@ test: up ## Run full test suite
 	POSTGRES_DB=$(POSTGRES_DB) \
 	POSTGRES_USER=$(POSTGRES_USER) \
 	POSTGRES_PASSWORD=$(POSTGRES_PASSWORD) \
-	docker-compose up --exit-code-from test-runner test-runner
+	docker compose up --exit-code-from test-runner test-runner
 	@if [ $$? -eq 0 ]; then \
 		echo "$(GREEN)🎉 All tests passed!$(NC)"; \
 	else \
@@ -90,24 +90,15 @@ test: up ## Run full test suite
 
 logs: ## Show container logs
 	@echo "$(BLUE)📋 Container logs:$(NC)"
-	@cd $(DOCKER_DIR) && docker-compose logs
+	@cd $(DOCKER_DIR) && docker compose logs
 
 connect: ## Connect to database
 	@echo "$(BLUE)🔌 Connecting to PostgreSQL...$(NC)"
-	@cd $(DOCKER_DIR) && docker-compose exec postgres psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
+	@cd $(DOCKER_DIR) && docker compose exec postgres psql -U $(POSTGRES_USER) -d $(POSTGRES_DB)
 
 ## CI commands
 ci-test: ## Run tests for CI (same as test)
 	@$(MAKE) test PG_VERSION=$(PG_VERSION)
-
-test-all: ## Test all PostgreSQL versions
-	@echo "$(BLUE)🔄 Testing all PostgreSQL versions...$(NC)"
-	@for version in 15 16 17 18; do \
-		echo "$(YELLOW)Testing PostgreSQL $$version...$(NC)"; \
-		$(MAKE) test PG_VERSION=$$version || exit 1; \
-		$(MAKE) clean; \
-	done
-	@echo "$(GREEN)✅ All versions tested successfully!$(NC)"
 
 ## Development helpers  
 dev: up ## Start development environment
@@ -118,7 +109,7 @@ dev: up ## Start development environment
 	@echo "  make down       - Stop when done"
 
 shell: ## Get shell access to container
-	@cd $(DOCKER_DIR) && docker-compose exec postgres sh
+	@cd $(DOCKER_DIR) && docker compose exec postgres sh
 
 ## Validation
 check: ## Quick validation of files

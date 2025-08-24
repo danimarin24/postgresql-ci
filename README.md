@@ -178,7 +178,7 @@ make test PG_VERSION=15    # Test with PostgreSQL 15
 make test PG_VERSION=16    # Test with PostgreSQL 16 (default)
 make test PG_VERSION=17    # Test with PostgreSQL 17
 make test PG_VERSION=18    # Test with PostgreSQL 18
-make test-all              # Test all versions (15,16,17,18)
+# All versions are tested automatically in CI
 ```
 
 **Development:**
