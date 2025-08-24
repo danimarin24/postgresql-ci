@@ -1,0 +1,52 @@
+services:
+  postgres:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        PG_VERSION: 16  # Can be 15, 16, 17, or 18
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      SCHEMA_NAME: public  # This will be replaced in SQL files
+    ports:
+      - "5432:5432"
+    volumes:
+      - ../sql:/sql:ro
+      - ../tests:/tests:ro
+      - ../scripts:/host-scripts:ro
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d testdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  test-runner:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        PG_VERSION: 16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: testdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      PGHOST: postgres
+      PGPORT: 5432
+    volumes:
+      - ../tests:/tests:ro
+      - ../scripts:/host-scripts:ro
+    command: >
+      sh -c "
+        echo 'Running pgTAP tests with pg_prove...' &&
+        cd /tests &&
+        PGHOST=postgres PGPORT=5432 PGUSER=$$POSTGRES_USER PGDATABASE=$$POSTGRES_DB PGPASSWORD=$$POSTGRES_PASSWORD pg_prove --verbose *.sql
+      "
+
+volumes:
+  postgres_data:

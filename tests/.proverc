@@ -1,0 +1,5 @@
+# pg_prove configuration file
+# This file is automatically loaded by pg_prove
+
+--verbose
+--timer

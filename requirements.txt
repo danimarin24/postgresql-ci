@@ -1,0 +1,6 @@
+# No Python dependencies needed for the container
+# The Python script uses only standard library modules
+
+# For local development, you might want:
+# psycopg2-binary==2.9.7  # PostgreSQL adapter
+# sqlalchemy==2.0.23      # SQL toolkit (optional)
