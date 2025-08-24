@@ -161,64 +161,42 @@ The GitHub Actions workflow automatically:
 
 ## Commands
 
-### Make Commands (Recommended)
+### Simple Make Commands
 
 **Basic Usage:**
 ```bash
 make help              # Show all available commands
-make test              # Run full test suite with pg_prove (build + test)
-make test-prove        # Run tests with pg_prove (TAP format)
-make test-prove-pretty # Run tests with pg_prove (pretty format)
-make test-psql         # Run tests with psql (legacy method)
-make test-only         # Run tests without rebuilding
+make test              # Run full test suite (build + test)
 make up                # Start database only
 make down              # Stop containers
-make clean             # Stop and remove volumes
+make clean             # Clean up everything
 ```
 
-**Version Management:**
+**Different PostgreSQL Versions:**
 ```bash
-make test PG_VERSION=17                    # Test with PostgreSQL 17
-make build-17                              # Build PostgreSQL 17 image
-make test-all-versions                     # Test all versions (15,16,17,18)
+make test PG_VERSION=15    # Test with PostgreSQL 15
+make test PG_VERSION=16    # Test with PostgreSQL 16 (default)
+make test PG_VERSION=17    # Test with PostgreSQL 17
+make test PG_VERSION=18    # Test with PostgreSQL 18
+make test-all              # Test all versions (15,16,17,18)
 ```
 
 **Development:**
 ```bash
-make dev-up            # Start development environment
+make dev               # Start development environment
 make connect           # Connect to database
 make logs              # View container logs
-make verify            # Verify database setup
-make reset-db          # Reset database with fresh data
+make shell             # Get shell access to container
 ```
 
 **CI/CD:**
 ```bash
-make ci-test PG_VERSION=16                 # Run CI tests for specific version
-make ci-test-all                           # Run CI tests for all versions
-make smoke-test                            # Quick verification test
-```
-
-**Database Management:**
-```bash
-make backup-db         # Create database backup
-make analyze           # Run database analysis
-make size              # Show database size info
-make shell             # Get shell access to container
-```
-
-**Testing with pg_prove:**
-```bash
-make test-prove-single TEST=01-basic-tests.sql # Run single test with pg_prove
-make test-prove                                 # Run all tests with TAP format
-make test-prove-pretty                         # Run tests with pretty output
-make test-verbose                              # Run tests with detailed output
+make ci-test           # Run tests for CI (same as make test)
 ```
 
 **Validation:**
 ```bash
-make check-sql         # Check SQL files for issues
-make check-tests       # Validate pgTAP test files
+make check             # Quick file validation
 ```
 
 ### Legacy Script Commands
